@@ -4,6 +4,7 @@ import re
 import shutil
 import subprocess
 import tempfile
+from contextlib import suppress
 from dataclasses import dataclass
 from enum import StrEnum
 from pathlib import Path
@@ -123,7 +124,7 @@ def _qemu_help_text(qemu_bin: str, *args: str) -> str:
             text=True,
             check=False,
         )
-    except Exception:
+    except (OSError, UnicodeDecodeError):
         return ""
 
     return "\n".join(part for part in [proc.stdout, proc.stderr] if part).strip()
@@ -161,7 +162,7 @@ def _pick_display(system: str, qemu_bin: str) -> str:
         if fallback in displays:
             return fallback
 
-    return sorted(displays)[0]
+    return min(displays)
 
 
 def _probe_darwin_bios(arch: str, predefined: str | None) -> str:
@@ -565,17 +566,16 @@ def vm_is_running(pid_file: Path) -> tuple[bool, int | None]:
     except PermissionError:
         return True, pid
 
-    try:
+    with suppress(OSError, UnicodeDecodeError):
         out = subprocess.run(
             ["ps", "-p", str(pid), "-o", "comm="],
+            check=False,
             capture_output=True,
             text=True,
         )
         if "qemu" not in out.stdout.lower():
             pid_file.unlink(missing_ok=True)
             return False, None
-    except Exception:
-        pass
 
     return True, pid
 

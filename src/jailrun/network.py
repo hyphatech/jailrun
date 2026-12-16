@@ -116,6 +116,7 @@ def jail_ssh_cmd(
 def ssh_exec(cmd: str, *, ssh_kw: SSHKwargs, timeout: int = 30) -> str | None:
     result = subprocess.run(
         ssh_cmd(args=[f"doas {cmd}"], ssh_kw=ssh_kw),
+        check=False,
         capture_output=True,
         text=True,
         timeout=timeout,
@@ -131,6 +132,7 @@ def jail_ssh_exec(cmd: str, *, jail_ip: str, ssh_kw: SSHKwargs, timeout: int = 3
             jail_ip=jail_ip,
             ssh_kw=ssh_kw,
         ),
+        check=False,
         capture_output=True,
         text=True,
         timeout=timeout,
@@ -155,6 +157,7 @@ def wait_for_ssh(ssh_kw: SSHKwargs, silent: bool = False) -> None:
     def _probe() -> int:
         return subprocess.run(
             ssh_cmd(args=["true"], ssh_kw=ssh_kw),
+            check=False,
             stdout=subprocess.DEVNULL,
             stderr=subprocess.DEVNULL,
         ).returncode

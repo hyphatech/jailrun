@@ -19,7 +19,7 @@ _TASK_RE = re.compile(r"^TASK \[(.+)\]")
 
 
 def _count_tasks(cmd: list[str], env: dict[str, str]) -> int:
-    result = subprocess.run(cmd + ["--list-tasks"], capture_output=True, text=True, env=env)
+    result = subprocess.run(cmd + ["--list-tasks"], check=False, capture_output=True, text=True, env=env)
     count = 0
     for line in result.stdout.splitlines():
         stripped = line.strip()

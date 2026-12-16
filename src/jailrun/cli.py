@@ -1,3 +1,4 @@
+from importlib.metadata import PackageNotFoundError
 from importlib.metadata import version as pkg_version
 from pathlib import Path
 from typing import Annotated
@@ -22,7 +23,7 @@ from jailrun.ui import COMMANDS, Q_STYLE, con, nl, warn
 def _get_version() -> str:
     try:
         return pkg_version("jailrun")
-    except Exception:
+    except PackageNotFoundError:
         return "dev"
 
 
