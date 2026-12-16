@@ -1,3 +1,4 @@
+import subprocess
 import time
 
 from rich.live import Live
@@ -27,14 +28,14 @@ def refresh_jail_monit(j: JailRow, *, ssh_kw: SSHKwargs) -> None:
             timeout=10,
             ssh_kw=ssh_kw,
         )
-    except Exception:
+    except (OSError, UnicodeDecodeError, subprocess.SubprocessError):
         return
 
     if not raw:
         return
 
     parsed = parse_monit_status(raw)
-    for _, monit_data in parsed.items():
+    for monit_data in parsed.values():
         j["monit"] = MonitJailStatus(system_ok=None, services=[])
 
         if monit_data["system_ok"] is not None:

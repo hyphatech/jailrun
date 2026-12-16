@@ -329,7 +329,7 @@ def load_state(state_file: Path) -> State:
     try:
         data = loads(state_file.read_text())
         return State.model_validate(data)
-    except Exception:
+    except (OSError, ValueError):
         return State()
 
 
