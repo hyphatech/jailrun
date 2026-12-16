@@ -28,7 +28,7 @@ def refresh_jail_monit(j: JailRow, *, ssh_kw: SSHKwargs) -> None:
             timeout=10,
             ssh_kw=ssh_kw,
         )
-    except (OSError, subprocess.SubprocessError):
+    except (OSError, UnicodeDecodeError, subprocess.SubprocessError):
         return
 
     if not raw:
