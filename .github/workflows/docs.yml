@@ -5,16 +5,10 @@ on:
       - main
 permissions:
   contents: read
-  pages: write
-  id-token: write
 jobs:
-  deploy:
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+  build:
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/configure-pages@v5
       - uses: actions/checkout@v5
       - uses: actions/setup-python@v5
         with:
@@ -24,5 +18,17 @@ jobs:
       - uses: actions/upload-pages-artifact@v4
         with:
           path: site
+  # Apart from the build: deploy-pages often misses what its own job has just
+  # uploaded, and, run again alone, uploads nothing twice.
+  deploy:
+    needs: build
+    runs-on: ubuntu-24.04
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
       - uses: actions/deploy-pages@v4
         id: deployment
