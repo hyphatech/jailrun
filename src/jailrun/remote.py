@@ -85,11 +85,20 @@ def fetch(url: str) -> bytes:
     return r.content
 
 
+def is_within_playbook(rel_path: str) -> bool:
+    """Whether a manifest's path stays in the playbook's own folder."""
+    path = PurePosixPath(rel_path)
+    return not path.is_absolute() and ".." not in path.parts and "\\" not in rel_path
+
+
 def parse_manifest(content: str) -> dict[str, str]:
     """Parse a jrun.manifest file into {relative_path: sha256_hex}.
 
     Manifest format (one entry per line):
         <sha256hex>  <relative-path>
+
+    The manifest is its author's, and its paths say where jrun writes, so one
+    that leaves the playbook's folder is refused.
     """
     entries: dict[str, str] = {}
     for lineno, line in enumerate(content.splitlines(), 1):
@@ -101,6 +110,9 @@ def parse_manifest(content: str) -> dict[str, str]:
             err(f"Malformed manifest line {lineno}: {line}")
             raise typer.Exit(1)
         sha256_hex, rel_path = parts
+        if not is_within_playbook(rel_path):
+            err(f"Manifest line {lineno} leaves the playbook's folder: {rel_path}")
+            raise typer.Exit(1)
         entries[rel_path] = sha256_hex
     return entries
 

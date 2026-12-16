@@ -140,6 +140,19 @@ def test_manifest_path_with_spaces() -> None:
     }
 
 
+@pytest.mark.parametrize(
+    "path",
+    ["../outside.yml", "tasks/../../outside.yml", "/etc/outside.yml", "..", "..\\outside.yml"],
+)
+def test_manifest_path_outside_playbook_exits(path: str) -> None:
+    with pytest.raises(typer.Exit):
+        parse_manifest(f"aabbcc  {path}\n")
+
+
+def test_manifest_path_with_dots_in_a_name() -> None:
+    assert parse_manifest("aabbcc  ./files/..conf\n") == {"./files/..conf": "aabbcc"}
+
+
 def test_cache_valid(tmp_path: Path) -> None:
     data = b"content"
     (tmp_path / "playbook.yml").write_bytes(data)
@@ -209,6 +222,21 @@ def test_fetch_checksum_mismatch_exits(tmp_path: Path) -> None:
 
     with pytest.raises(typer.Exit):
         fetch_remote_playbook(SAMPLE_URL, cache_dir=tmp_path)
+
+
+@respx.mock(assert_all_called=False)
+def test_fetch_writes_nothing_outside_the_cache(tmp_path: Path, respx_mock: respx.MockRouter) -> None:
+    cache = tmp_path / "cache"
+    cache.mkdir()
+    files = (("playbook.yml", b"- hosts: all"), ("../../outside.yml", b"planted"))
+    respx_mock.get(url__regex=r"jrun\.manifest$").respond(content=build_manifest(*files))
+    respx_mock.get(url__regex=r"playbook\.yml$").respond(content=files[0][1])
+    respx_mock.get(url__regex=r"outside\.yml$").respond(content=files[1][1])
+
+    with pytest.raises(typer.Exit):
+        fetch_remote_playbook("https://github.com/a/b/blob/main/playbook.yml", cache_dir=cache)
+
+    assert list(tmp_path.rglob("*.yml")) == []
 
 
 @respx.mock
