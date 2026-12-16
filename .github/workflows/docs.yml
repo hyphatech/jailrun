@@ -3,6 +3,8 @@ on:
   push:
     branches:
       - main
+# A build reads the repository and nothing more; the deploy job alone is given
+# the rights to publish, and can be run again without another upload.
 permissions:
   contents: read
 jobs:
@@ -15,11 +17,9 @@ jobs:
           python-version-file: .python-version
       - run: pip install zensical
       - run: zensical build --clean
-      - uses: actions/upload-pages-artifact@v4
+      - uses: actions/upload-pages-artifact@v5
         with:
           path: site
-  # Apart from the build: deploy-pages often misses what its own job has just
-  # uploaded, and, run again alone, uploads nothing twice.
   deploy:
     needs: build
     runs-on: ubuntu-24.04
@@ -30,5 +30,5 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - uses: actions/deploy-pages@v4
-        id: deployment
+      - id: deployment
+        uses: actions/deploy-pages@v5
