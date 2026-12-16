@@ -25,7 +25,7 @@ def resolve_scopes(show: list[str] | None) -> frozenset[Scope]:
         if item == "all":
             return frozenset(ALL_SCOPES)
         if item in ALL_SCOPES:
-            result.add(item)  # type: ignore[arg-type]
+            result.add(item)
 
     return frozenset(result)
 
