@@ -397,7 +397,7 @@ requires-dist = [
     { name = "pydantic-settings", specifier = ">=2.13.1" },
     { name = "questionary", specifier = ">=2.1.1" },
     { name = "tenacity", specifier = ">=9.1.4" },
-    { name = "typer", specifier = ">=0.24.1" },
+    { name = "typer", specifier = ">=0.24.1,<0.26" },
 ]
 
 [package.metadata.requires-dev]
